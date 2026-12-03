@@ -1,0 +1,1400 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>二元一次聯立方程式 - 互動練習與測驗</title>
+  
+  <!-- KaTeX CSS and JS for Mathematical Rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js" 
+          onload="renderMathInElement(document.body, { delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}] });"></script>
+
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --success-bg: #dcfce7;
+      --success-border: #86efac;
+      --success-text: #15803d;
+      --danger-bg: #fee2e2;
+      --danger-border: #fca5a5;
+      --danger-text: #b91c1c;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding-bottom: 60px;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 20px 16px;
+    }
+
+    /* Start Screen */
+    #start-screen {
+      display: block;
+      margin-top: 40px;
+    }
+
+    .start-card {
+      background: var(--card-bg);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      padding: 36px 28px;
+      box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.05);
+      text-align: center;
+    }
+
+    .start-title {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .start-subtitle {
+      font-size: 16px;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+    }
+
+    .selector-group {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      max-width: 420px;
+      margin: 0 auto 28px auto;
+      text-align: left;
+    }
+
+    .selector-label {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .custom-select {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background-color: #fff;
+      font-size: 15px;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .custom-select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .topic-tag {
+      display: inline-block;
+      padding: 6px 14px;
+      background: #eff6ff;
+      color: var(--primary);
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 600;
+      margin-top: 14px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 32px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    /* Sticky Quiz Header */
+    #quiz-screen {
+      display: none;
+    }
+
+    .sticky-header {
+      position: sticky;
+      top: 0;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 100;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+    }
+
+    .header-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .badge-mode {
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      background: #e2e8f0;
+      color: #334155;
+    }
+
+    .timer-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      color: var(--primary);
+      background: #eff6ff;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-family: monospace;
+      font-size: 15px;
+    }
+
+    /* Score / Grade Banner */
+    .score-banner {
+      display: none;
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 24px;
+      text-align: center;
+      border: 1px solid transparent;
+      animation: fadeIn 0.3s ease-in-out;
+    }
+
+    .score-grade-title {
+      font-size: 26px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .score-details {
+      font-size: 16px;
+      font-weight: 500;
+      margin-bottom: 16px;
+    }
+
+    /* Section Headers */
+    .section-title {
+      font-size: 20px;
+      font-weight: 700;
+      margin: 32px 0 16px 0;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--border);
+      color: #1e293b;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Question Cards */
+    .question-card {
+      background: var(--card-bg);
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+    }
+
+    .q-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .q-number {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .q-text {
+      font-size: 16px;
+      font-weight: 500;
+      margin-bottom: 16px;
+      color: #1e293b;
+    }
+
+    /* MCQs */
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (min-width: 600px) {
+      .options-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .option-label {
+      display: flex;
+      align-items: center;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      font-size: 15px;
+      transition: all 0.15s;
+      background: #fff;
+    }
+
+    .option-label:hover {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+    }
+
+    .option-label input[type="radio"] {
+      margin-right: 10px;
+      accent-color: var(--primary);
+    }
+
+    /* Sub-parts for Structural / Multi-part */
+    .sub-part {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px dashed #cbd5e1;
+    }
+
+    .sub-part-text {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      color: #334155;
+    }
+
+    .input-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .answer-input {
+      padding: 8px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      font-size: 15px;
+      width: 140px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .answer-input:focus {
+      border-color: var(--primary);
+    }
+
+    .answer-input:disabled {
+      background-color: #f1f5f9;
+      cursor: not-allowed;
+    }
+
+    /* Buttons */
+    .btn-submit-ind {
+      background: #3b82f6;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .btn-submit-ind:hover {
+      background: #2563eb;
+    }
+
+    .btn-submit-ind:disabled {
+      background: #cbd5e1;
+      cursor: not-allowed;
+    }
+
+    .btn-finish-quiz {
+      background: #16a34a;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 14px 28px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: block;
+      width: 100%;
+      max-width: 320px;
+      margin: 40px auto 20px auto;
+      transition: background 0.15s;
+    }
+
+    .btn-finish-quiz:hover {
+      background: #15803d;
+    }
+
+    .btn-restart {
+      background: #0f172a;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 8px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .btn-restart:hover {
+      background: #334155;
+    }
+
+    /* Feedback & Solution Blocks */
+    .feedback {
+      margin-top: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      display: none;
+    }
+
+    .feedback.correct {
+      display: block;
+      color: var(--success-text);
+    }
+
+    .feedback.incorrect {
+      display: block;
+      color: var(--danger-text);
+    }
+
+    .steps-box {
+      margin-top: 12px;
+      background: #f8fafc;
+      border-left: 4px solid var(--primary);
+      border-radius: 0 8px 8px 0;
+      padding: 12px 16px;
+      font-size: 14px;
+      color: #334155;
+      display: none;
+    }
+
+    .steps-title {
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: #1e293b;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Page 1: Start Screen -->
+  <div id="start-screen" class="container">
+    <div class="start-card">
+      <h1 class="start-title" id="lbl-app-title">二元一次聯立方程式</h1>
+      <p class="start-subtitle" id="lbl-app-subtitle">互動學習與測驗模組</p>
+      
+      <div class="selector-group">
+        <div>
+          <label class="selector-label" for="lang-select" id="lbl-select-lang">語言 / Language:</label>
+          <select id="lang-select" class="custom-select" onchange="handleLangChange()">
+            <option value="zh" selected>繁體中文 (Traditional Chinese)</option>
+            <option value="en">English</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="selector-label" for="mode-select" id="lbl-select-mode">互動模式 / Mode:</label>
+          <select id="mode-select" class="custom-select" onchange="handleModePreview()">
+            <option value="quiz" selected>測驗模式 (最後統一提交) / Quiz Mode</option>
+            <option value="exercise">練習模式 (逐題即時批改) / Exercise Mode</option>
+          </select>
+        </div>
+      </div>
+
+      <button id="start-btn" class="btn-primary" onclick="startQuiz()">開始練習 / 測驗</button>
+      <br>
+      <div class="topic-tag" id="lbl-topic-tag">課題：二元一次聯立方程式</div>
+    </div>
+  </div>
+
+  <!-- Page 2: Quiz & Exercise Screen -->
+  <div id="quiz-screen">
+    <!-- Sticky Top Bar -->
+    <div class="sticky-header">
+      <div class="header-info">
+        <span class="badge-mode" id="header-mode-badge">測驗模式</span>
+        <span id="header-progress" style="color: var(--text-muted);">已完成 0 / 25 題</span>
+      </div>
+      <div class="timer-badge">
+        <span>⏱️</span>
+        <span id="timer-display">00:00</span>
+      </div>
+    </div>
+
+    <div class="container">
+      <!-- Dynamic Score / Grade Banner -->
+      <div id="score-banner" class="score-banner">
+        <div id="banner-grade-title" class="score-grade-title">優秀</div>
+        <div id="banner-score-text" class="score-details">得分: 25 / 25 (100%)</div>
+        <button id="restart-btn" class="btn-restart" onclick="resetQuiz()">重新挑戰 🔄</button>
+      </div>
+
+      <!-- SECTION 1: Multiple Choice Questions -->
+      <div class="section-title">
+        <span>📌</span>
+        <span id="sec1-title">第一部分：多項選擇題（共 5 題）</span>
+      </div>
+
+      <!-- Q1 -->
+      <div class="question-card" id="card-1">
+        <div class="q-meta">
+          <span class="q-number">Question 1</span>
+        </div>
+        <div class="q-text" id="q1-text">解聯立方程：$\begin{cases} x + y = 5 \\ x - y = 1 \end{cases}$</div>
+        <div class="options-grid">
+          <label class="option-label"><input type="radio" name="ans1" value="A" onchange="trackAnswer(1)"><span id="q1-optA">A) $x = 2, y = 3$</span></label>
+          <label class="option-label"><input type="radio" name="ans1" value="B" onchange="trackAnswer(1)"><span id="q1-optB">B) $x = 3, y = 2$</span></label>
+          <label class="option-label"><input type="radio" name="ans1" value="C" onchange="trackAnswer(1)"><span id="q1-optC">C) $x = 4, y = 1$</span></label>
+          <label class="option-label"><input type="radio" name="ans1" value="D" onchange="trackAnswer(1)"><span id="q1-optD">D) $x = 1, y = 4$</span></label>
+        </div>
+        <button class="btn-submit-ind" id="btn1" onclick="submitMCQ(1, 'ans1', 'feedback1', 'steps1', 'btn1')">提交</button>
+        <div class="feedback" id="feedback1"></div>
+        <div class="steps-box" id="steps1">
+          <div class="steps-title" id="sol-title-1">詳細步驟及解題：</div>
+          <div id="q1-steps">兩式相加：$(x + y) + (x - y) = 5 + 1 \implies 2x = 6 \implies x = 3$。把 $x = 3$ 代入第一式：$3 + y = 5 \implies y = 2$。</div>
+        </div>
+      </div>
+
+      <!-- Q2 -->
+      <div class="question-card" id="card-2">
+        <div class="q-meta">
+          <span class="q-number">Question 2</span>
+        </div>
+        <div class="q-text" id="q2-text">解聯立方程：$\begin{cases} 2x + y = 8 \\ 3x - y = 7 \end{cases}$</div>
+        <div class="options-grid">
+          <label class="option-label"><input type="radio" name="ans2" value="A" onchange="trackAnswer(2)"><span id="q2-optA">A) $x = 3, y = 2$</span></label>
+          <label class="option-label"><input type="radio" name="ans2" value="B" onchange="trackAnswer(2)"><span id="q2-optB">B) $x = 2, y = 4$</span></label>
+          <label class="option-label"><input type="radio" name="ans2" value="C" onchange="trackAnswer(2)"><span id="q2-optC">C) $x = 1, y = 6$</span></label>
+          <label class="option-label"><input type="radio" name="ans2" value="D" onchange="trackAnswer(2)"><span id="q2-optD">D) $x = 4, y = 0$</span></label>
+        </div>
+        <button class="btn-submit-ind" id="btn2" onclick="submitMCQ(2, 'ans2', 'feedback2', 'steps2', 'btn2')">提交</button>
+        <div class="feedback" id="feedback2"></div>
+        <div class="steps-box" id="steps2">
+          <div class="steps-title" id="sol-title-2">詳細步驟及解題：</div>
+          <div id="q2-steps">兩式相加：$(2x + y) + (3x - y) = 8 + 7 \implies 5x = 15 \implies x = 3$。把 $x = 3$ 代入第一式：$2(3) + y = 8 \implies y = 2$。</div>
+        </div>
+      </div>
+
+      <!-- Q3 -->
+      <div class="question-card" id="card-3">
+        <div class="q-meta">
+          <span class="q-number">Question 3</span>
+        </div>
+        <div class="q-text" id="q3-text">解聯立方程：$\begin{cases} x = 2y - 1 \\ 3x + 2y = 13 \end{cases}$</div>
+        <div class="options-grid">
+          <label class="option-label"><input type="radio" name="ans3" value="A" onchange="trackAnswer(3)"><span id="q3-optA">A) $x = 1, y = 5$</span></label>
+          <label class="option-label"><input type="radio" name="ans3" value="B" onchange="trackAnswer(3)"><span id="q3-optB">B) $x = 5, y = 3$</span></label>
+          <label class="option-label"><input type="radio" name="ans3" value="C" onchange="trackAnswer(3)"><span id="q3-optC">C) $x = 3, y = 2$</span></label>
+          <label class="option-label"><input type="radio" name="ans3" value="D" onchange="trackAnswer(3)"><span id="q3-optD">D) $x = 2, y = 3$</span></label>
+        </div>
+        <button class="btn-submit-ind" id="btn3" onclick="submitMCQ(3, 'ans3', 'feedback3', 'steps3', 'btn3')">提交</button>
+        <div class="feedback" id="feedback3"></div>
+        <div class="steps-box" id="steps3">
+          <div class="steps-title" id="sol-title-3">詳細步驟及解題：</div>
+          <div id="q3-steps">把第一式代入第二式：$3(2y - 1) + 2y = 13 \implies 8y - 3 = 13 \implies 8y = 16 \implies y = 2$。代回第一式得 $x = 2(2) - 1 = 3$。</div>
+        </div>
+      </div>
+
+      <!-- Q4 -->
+      <div class="question-card" id="card-4">
+        <div class="q-meta">
+          <span class="q-number">Question 4</span>
+        </div>
+        <div class="q-text" id="q4-text">解聯立方程：$\begin{cases} 3x - 4y = 2 \\ x + 2y = 4 \end{cases}$</div>
+        <div class="options-grid">
+          <label class="option-label"><input type="radio" name="ans4" value="A" onchange="trackAnswer(4)"><span id="q4-optA">A) $x = 2, y = 1$</span></label>
+          <label class="option-label"><input type="radio" name="ans4" value="B" onchange="trackAnswer(4)"><span id="q4-optB">B) $x = 4, y = 0$</span></label>
+          <label class="option-label"><input type="radio" name="ans4" value="C" onchange="trackAnswer(4)"><span id="q4-optC">C) $x = 0, y = 2$</span></label>
+          <label class="option-label"><input type="radio" name="ans4" value="D" onchange="trackAnswer(4)"><span id="q4-optD">D) $x = 2, y = 2$</span></label>
+        </div>
+        <button class="btn-submit-ind" id="btn4" onclick="submitMCQ(4, 'ans4', 'feedback4', 'steps4', 'btn4')">提交</button>
+        <div class="feedback" id="feedback4"></div>
+        <div class="steps-box" id="steps4">
+          <div class="steps-title" id="sol-title-4">詳細步驟及解題：</div>
+          <div id="q4-steps">將第二式乘以 2 得 $2x + 4y = 8$。兩式相加：$5x = 10 \implies x = 2$。代入第二式：$2 + 2y = 4 \implies y = 1$。</div>
+        </div>
+      </div>
+
+      <!-- Q5 -->
+      <div class="question-card" id="card-5">
+        <div class="q-meta">
+          <span class="q-number">Question 5</span>
+        </div>
+        <div class="q-text" id="q5-text">解聯立方程：$\begin{cases} 2x + 3y = 12 \\ 5x - 2y = 11 \end{cases}$</div>
+        <div class="options-grid">
+          <label class="option-label"><input type="radio" name="ans5" value="A" onchange="trackAnswer(5)"><span id="q5-optA">A) $x = 1, y = 3$</span></label>
+          <label class="option-label"><input type="radio" name="ans5" value="B" onchange="trackAnswer(5)"><span id="q5-optB">B) $x = 3, y = 2$</span></label>
+          <label class="option-label"><input type="radio" name="ans5" value="C" onchange="trackAnswer(5)"><span id="q5-optC">C) $x = 2, y = 4$</span></label>
+          <label class="option-label"><input type="radio" name="ans5" value="D" onchange="trackAnswer(5)"><span id="q5-optD">D) $x = 4, y = 1$</span></label>
+        </div>
+        <button class="btn-submit-ind" id="btn5" onclick="submitMCQ(5, 'ans5', 'feedback5', 'steps5', 'btn5')">提交</button>
+        <div class="feedback" id="feedback5"></div>
+        <div class="steps-box" id="steps5">
+          <div class="steps-title" id="sol-title-5">詳細步驟及解題：</div>
+          <div id="q5-steps">第一式乘以 2 得 $4x + 6y = 24$，第二式乘以 3 得 $15x - 6y = 33$。兩式相加：$19x = 57 \implies x = 3$。代入第一式：$2(3) + 3y = 12 \implies y = 2$。</div>
+        </div>
+      </div>
+
+      <!-- SECTION 2: Simple Solving Short Answer Questions -->
+      <div class="section-title">
+        <span>✏️</span>
+        <span id="sec2-title">第二部分：計算與求解（共 5 題）</span>
+      </div>
+
+      <!-- Q6 -->
+      <div class="question-card" id="card-6">
+        <div class="q-meta"><span class="q-number">Question 6</span></div>
+        <div class="q-text" id="q6-text">解聯立方程：$\begin{cases} x + 2y = 8 \\ y = 2x - 1 \end{cases}$</div>
+        
+        <div class="sub-part">
+          <div class="sub-part-text" id="q6a-label">(a) 求 $x$ 的值：</div>
+          <div class="input-row">
+            <input type="text" id="ans6a" class="answer-input" placeholder="輸入答案" oninput="trackAnswer('6a')">
+            <button class="btn-submit-ind" id="btn6a" onclick="submitIndividual('6a', 'ans6a', 'feedback6a', 'steps6a', 'btn6a')">提交</button>
+          </div>
+          <div class="feedback" id="feedback6a"></div>
+          <div class="steps-box" id="steps6a">
+            <div class="steps-title" id="sol-title-6a">詳細步驟及解題：</div>
+            <div id="q6a-steps">把 $y = 2x - 1$ 代入第一式：$x + 2(2x - 1) = 8 \implies 5x - 2 = 8 \implies 5x = 10 \implies x = 2$。</div>
+          </div>
+        </div>
+
+        <div class="sub-part">
+          <div class="sub-part-text" id="q6b-label">(b) 求 $y$ 的值：</div>
+          <div class="input-row">
+            <input type="text" id="ans6b" class="answer-input" placeholder="輸入答案" oninput="trackAnswer('6b')">
+            <button class="btn-submit-ind" id="btn6b" onclick="submitIndividual('6b', 'ans6b', 'feedback6b', 'steps6b', 'btn6b')">提交</button>
+          </div>
+          <div class="feedback" id="feedback6b"></div>
+          <div class="steps-box" id="steps6b">
+            <div class="steps-title" id="sol-title-6b">詳細步驟及解題：</div>
+            <div id="q6b-steps">把 $x = 2$ 代入第二式：$y = 2(2) - 1 = 3$。</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Q7 -->
+      <div class="question-card" id="card-7">
+        <div class="q-meta"><span class="q-number">Question 7</span></div>
+        <div class="q-text" id="q7-text">解聯立方程：$\begin{cases} x + y = 3 \\ 4x - y = 27 \end{cases}$</div>
+        
+        <div class="sub-part">
+          <div class="sub-part-text" id="q7a-label">(a) 求 $x$ 的值：</div>
+          <div class="input-row">
+            <input type="text" id="ans7a" class="answer-input" placeholder="輸入答案" oninput="trackAnswer('7a')">
+            <button class="btn-submit-ind" id="btn7a" onclick="submitIndividual('7a', 'ans7a', 'feedback7a', 'steps7a', 'btn7a')">提交</button>
+          </div>
+          <div class="feedback" id="feedback7a"></div>
+          <div class="steps-box" id="steps7a">
+            <div class="steps-title" id="sol-title-7a">詳細步驟及解題：</div>
+            <div id="q7a-steps">兩式相加：$(x + y) + (4x - y) = 3 + 27 \implies 5x = 30 \implies x = 6$。</div>
+          </div>
+        </div>
+
+        <div class="sub-part">
+          <div class="sub-part-text" id="q7b-label">(b) 求 $y$ 的值：</div>
+          <div class="input-row">
+            <input type="text" id="ans7b" class="answer-input" placeholder="輸入答案" oninput="trackAnswer('7b')">
+            <button class="btn-submit-ind" id="btn7b" onclick="submitIndividual('7b', 'ans7b', 'feedback7b', 'steps7b', 'btn7b')">提交</button>
+          </div>
+          <div class="feedback" id="feedback7b"></div>
+          <div class="steps-box" id="steps7b">
+            <div class="steps-title" id="sol-title-7b">詳細步驟及解題：</div>
+            <div id="q7b-steps">把 $x = 6$ 代入第一式：$6 + y = 3 \implies y = -3$。</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Q8 -->
+      <div class="question-card" id="card-8">
+        <div class="q-meta"><span class="q-number">Question 8</span></div>
+        <div class="q-text" id="q8-text">解聯立方程：$\begin{cases} 5x + 4y = -2 \\ 8x - 3y = 25 \end{cases}$</div>
+        
+        <div class="sub-part">
+          <div class="sub-part-text" id="q8a-label">(a) 求 $x$ 的值：</div>
+          <div class="input-row">
+            <input type="text" id="ans8a" class="answer-input" placeholder="輸入答案" oninput="trackAnswer('8a')">
+            <button class="btn-submit-ind" id="btn8a" onclick="submitIndividual('8a', 'ans8a', 'feedback8a', 'steps8a', 'btn8a')">提交</button>
+          </div>
+          <div class="feedback" id="feedback8a"></div>
+          <div class="steps-box" id="steps8a">
+            <div class="steps-title" id="sol-title-8a">詳細步驟及解題：</div>
+            <div id="q8a-steps">第一式乘 3 得 $15x + 12y = -6$，第二式乘 4 得 $32x - 12y = 100$。相加得 $47x = 94 \implies x = 2$。</div>
+          </div>
+        </div>
+
+        <div class="sub-part">
+          <div class="sub-part-text" id="q8b-label">(b) 求 $y$ 的值：</div>
+          <div class="input-row">
+            <input type="text" id="ans8b" class="answer-input" placeholder="輸入答案" oninput="trackAnswer('8b')">
+            <button class="btn-submit-ind" id="btn8b" onclick="submitIndividual('8b', 'ans8b', 'feedback8b', 'steps8b', 'btn8b')">提交</button>
+          </div>
+          <div class="feedback" id="feedback8b"></div>
+          <div class="steps-box" id="steps8b">
+            <div class="steps-title" id="sol-title-8b">詳細步驟及解題：</div>
+            <div id="q8b-steps">代入第一式：$5(2) + 4y = -2 \implies 4y = -12 \implies y = -3$。</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Q9 -->
+      <div class="question-card" id="card-9">
+        <div class="q-meta"><span class="q-number">Question 9</span></div>
+        <div class="q-text" id="q9-text">解聯立方程：$\begin{cases} 3x + 2y = -1 \\ 2x - 3y = 21 \end{cases}$</div>
+        
+        <div class="sub-part">
+          <div class="sub-part-text" id="q9a-label">(a) 求 $x$ 的值：</div>
+          <div class="input-row">
+            <input type="text" id="ans9a" class="answer-input" placeholder="輸入答案" oninput="trackAnswer('9a')">
+            <button class="btn-submit-ind" id="btn9a" onclick="submitIndividual('9a', 'ans9a', 'feedback9a', 'steps9a', 'btn9a')">提交</button>
+          </div>
+          <div class="feedback" id="feedback9a"></div>
+          <div class="steps-box" id="steps9a">
+            <div class="steps-title" id="sol-title-9a">詳細步驟及解題：</div>
+            <div id="q9a-steps">第一式乘 3 得 $9x + 6y = -3$，第二式乘 2 得 $4x - 6y = 42$。相加得 $13x = 39 \implies x = 3$。</div>
+          </div>
+        </div>
+
+        <div class="sub-part">
+          <div class="sub-part-text" id="q9b-label">(b) 求 $y$ 的值：</div>
+          <div class="input-row">
+            <input type="text" id="ans9b" class="answer-input" placeholder="輸入答案" oninput="trackAnswer('9b')">
+            <button class="btn-submit-ind" id="btn9b" onclick="submitIndividual('9b', 'ans9b', 'feedback9b', 'steps9b', 'btn9b')">提交</button>
+          </div>
+          <div class="feedback" id="feedback9b"></div>
+          <div class="steps-box" id="steps9b">
+            <div class="steps-title" id="sol-title-9b">詳細步驟及解題：</div>
+            <div id="q9b-steps">代入第一式：$3(3) + 2y = -1 \implies 2y = -10 \implies y = -5$。</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Q10 -->
+      <div class="question-card" id="card-10">
+        <div class="q-meta"><span class="q-number">Question 10</span></div>
+        <div class="q-text" id="q10-text">解聯立方程：$\begin{cases} \frac{x}{2} + \frac{y}{3} = 4 \\ 2x - y = 2 \end{cases}$</div>
+        
+        <div class="sub-part">
+          <div class="sub-part-text" id="q10a-label">(a) 求 $x$ 的值：</div>
+          <div class="input-row">
+            <input type="text" id="ans10a" class="answer-input" placeholder="輸入答案" oninput="trackAnswer('10a')">
+            <button class="btn-submit-ind" id="btn10a" onclick="submitIndividual('10a', 'ans10a', 'feedback10a', 'steps10a', 'btn10a')">提交</button>
+          </div>
+          <div class="feedback" id="feedback10a"></div>
+          <div class="steps-box" id="steps10a">
+            <div class="steps-title" id="sol-title-10a">詳細步驟及解題：</div>
+            <div id="q10a-steps">第一式乘 6 得 $3x + 2y = 24$。由第二式得 $y = 2x - 2$。代入得 $3x + 2(2x - 2) = 24 \implies 7x = 28 \implies x = 4$。</div>
+          </div>
+        </div>
+
+        <div class="sub-part">
+          <div class="sub-part-text" id="q10b-label">(b) 求 $y$ 的值：</div>
+          <div class="input-row">
+            <input type="text" id="ans10b" class="answer-input" placeholder="輸入答案" oninput="trackAnswer('10b')">
+            <button class="btn-submit-ind" id="btn10b" onclick="submitIndividual('10b', 'ans10b', 'feedback10b', 'steps10b', 'btn10b')">提交</button>
+          </div>
+          <div class="feedback" id="feedback10b"></div>
+          <div class="steps-box" id="steps10b">
+            <div class="steps-title" id="sol-title-10b">詳細步驟及解題：</div>
+            <div id="q10b-steps">把 $x = 4$ 代入得 $y = 2(4) - 2 = 6$。</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION 3: Application Questions -->
+      <div class="section-title">
+        <span>🏢</span>
+        <span id="sec3-title">第三部分：日常生活應用題（共 5 題）</span>
+      </div>
+
+      <!-- Q11 -->
+      <div class="question-card" id="card-11">
+        <div class="q-meta"><span class="q-number">Question 11</span></div>
+        <div class="q-text" id="q11-text">喜來來酒店有 112 名員工，其中男員工（$x$）比女員工（$y$）多 32 名。</div>
+        
+        <div class="sub-part">
+          <div class="sub-part-text" id="q11a-label">(a) 求男員工的人數（$x$）：</div>
+          <div class="input-row">
+            <input type="text" id="ans11a" class="answer-input" placeholder="輸入答案" oninput="trackAnswer('11a')">
+            <button class="btn-submit-ind" id="btn11a" onclick="submitIndividual('11a', 'ans11a', 'feedback11a', 'steps11a', 'btn11a')">提交</button>
+          </div>
+          <div class="feedback" id="feedback11a"></div>
+          <div class="steps-box" id="steps11a">
+            <div class="steps-title" id="sol-title-11a">詳細步驟及解題：</div>
+            <div id="q11a-steps">方程組：$\begin{cases} x + y = 112 \\ x - y = 32 \end{cases}$。兩式相加得 $2x = 144 \implies x = 72$。</div>
+          </div>
+        </div>
+
+        <div class="sub-part">
+          <div class="sub-part-text" id="q11b-label">(b) 求女員工的人數（$y$）：</div>
+          <div class="input-row">
+            <input type="text" id="ans11b" class="answer-input" placeholder="輸入答案" oninput="trackAnswer('11b')">
+            <button class="btn-submit-ind" id="btn11b" onclick="submitIndividual('11b', 'ans11b', 'feedback11b', 'steps11b', 'btn11b')">提交</button>
+          </div>
+          <div class="feedback" id="feedback11b"></div>
+          <div class="steps-box" id="steps11b">
+            <div class="steps-title" id="sol-title-11b">詳細步驟及解題：</div>
+            <div id="q11b-steps">代入得女員工人數：$y = 112 - 72 = 40$。</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Q12 -->
+      <div class="question-card" id="card-12">
+        <div class="q-meta"><span class="q-number">Question 12</span></div>
+        <div class="q-text" id="q12-text">水果店的橙和蘋果售價分別為每個 $\$6$ 和每個 $\$5$，俊彥以 $\$213$ 購得橙（$x$）和蘋果（$y$）共 39 個。</div>
+        
+        <div class="sub-part">
+          <div class="sub-part-text" id="q12a-label">(a) 他購買了多少個橙（$x$）？</div>
+          <div class="input-row">
+            <input type="text" id="ans12a" class="answer-input" placeholder="輸入答案" oninput="trackAnswer('12a')">
+            <button class="btn-submit-ind" id="btn12a" onclick="submitIndividual('12a', 'ans12a', 'feedback12a', 'steps12a', 'btn12a')">提交</button>
+          </div>
+          <div class="feedback" id="feedback12a"></div>
+          <div class="steps-box" id="steps12a">
+            <div class="steps-title" id="sol-title-12a">詳細步驟及解題：</div>
+            <div id="q12a-steps">方程組：$\begin{cases} x + y = 39 \\ 6x + 5y = 213 \end{cases}$。第一式乘 5 得 $5x + 5y = 195$。相減得 $x = 213 - 195 = 18$。</div>
+          </div>
+        </div>
+
+        <div class="sub-part">
+          <div class="sub-part-text" id="q12b-label">(b) 他購買了多少個蘋果（$y$）？</div>
+          <div class="input-row">
+            <input type="text" id="ans12b" class="answer-input" placeholder="輸入答案" oninput="trackAnswer('12b')">
+            <button class="btn-submit-ind" id="btn12b" onclick="submitIndividual('12b', 'ans12b', 'feedback12b', 'steps12b', 'btn12b')">提交</button>
+          </div>
+          <div class="feedback" id="feedback12b"></div>
+          <div class="steps-box" id="steps12b">
+            <div class="steps-title" id="sol-title-12b">詳細步驟及解題：</div>
+            <div id="q12b-steps">代入得蘋果數量：$y = 39 - 18 = 21$。</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Q13 -->
+      <div class="question-card" id="card-13">
+        <div class="q-meta"><span class="q-number">Question 13</span></div>
+        <div class="q-text" id="q13-text">快樂農場裏有若干隻豬（$x$）和鴨（$y$）。牠們共有 60 個頭和 200 隻腳。</div>
+        
+        <div class="sub-part">
+          <div class="sub-part-text" id="q13a-label">(a) 求農場中豬的數量（$x$）：</div>
+          <div class="input-row">
+            <input type="text" id="ans13a" class="answer-input" placeholder="輸入答案" oninput="trackAnswer('13a')">
+            <button class="btn-submit-ind" id="btn13a" onclick="submitIndividual('13a', 'ans13a', 'feedback13a', 'steps13a', 'btn13a')">提交</button>
+          </div>
+          <div class="feedback" id="feedback13a"></div>
+          <div class="steps-box" id="steps13a">
+            <div class="steps-title" id="sol-title-13a">詳細步驟及解題：</div>
+            <div id="q13a-steps">方程組：$\begin{cases} x + y = 60 \\ 4x + 2y = 200 \end{cases} \implies 2x + y = 100$。相減得 $x = 100 - 60 = 40$。</div>
+          </div>
+        </div>
+
+        <div class="sub-part">
+          <div class="sub-part-text" id="q13b-label">(b) 求農場中鴨的數量（$y$）：</div>
+          <div class="input-row">
+            <input type="text" id="ans13b" class="answer-input" placeholder="輸入答案" oninput="trackAnswer('13b')">
+            <button class="btn-submit-ind" id="btn13b" onclick="submitIndividual('13b', 'ans13b', 'feedback13b', 'steps13b', 'btn13b')">提交</button>
+          </div>
+          <div class="feedback" id="feedback13b"></div>
+          <div class="steps-box" id="steps13b">
+            <div class="steps-title" id="sol-title-13b">詳細步驟及解題：</div>
+            <div id="q13b-steps">代入得鴨的數量：$y = 60 - 40 = 20$。</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Q14 -->
+      <div class="question-card" id="card-14">
+        <div class="q-meta"><span class="q-number">Question 14</span></div>
+        <div class="q-text" id="q14-text">家輝的錢罌內有 5 元硬幣（$x$）和 2 元硬幣（$y$）。若硬幣共有 22 個，總值為 68 元。</div>
+        
+        <div class="sub-part">
+          <div class="sub-part-text" id="q14a-label">(a) 求 5 元硬幣的數量（$x$）：</div>
+          <div class="input-row">
+            <input type="text" id="ans14a" class="answer-input" placeholder="輸入答案" oninput="trackAnswer('14a')">
+            <button class="btn-submit-ind" id="btn14a" onclick="submitIndividual('14a', 'ans14a', 'feedback14a', 'steps14a', 'btn14a')">提交</button>
+          </div>
+          <div class="feedback" id="feedback14a"></div>
+          <div class="steps-box" id="steps14a">
+            <div class="steps-title" id="sol-title-14a">詳細步驟及解題：</div>
+            <div id="q14a-steps">方程組：$\begin{cases} x + y = 22 \\ 5x + 2y = 68 \end{cases}$。第一式乘 2 得 $2x + 2y = 44$。相減得 $3x = 24 \implies x = 8$。</div>
+          </div>
+        </div>
+
+        <div class="sub-part">
+          <div class="sub-part-text" id="q14b-label">(b) 求 2 元硬幣的數量（$y$）：</div>
+          <div class="input-row">
+            <input type="text" id="ans14b" class="answer-input" placeholder="輸入答案" oninput="trackAnswer('14b')">
+            <button class="btn-submit-ind" id="btn14b" onclick="submitIndividual('14b', 'ans14b', 'feedback14b', 'steps14b', 'btn14b')">提交</button>
+          </div>
+          <div class="feedback" id="feedback14b"></div>
+          <div class="steps-box" id="steps14b">
+            <div class="steps-title" id="sol-title-14b">詳細步驟及解題：</div>
+            <div id="q14b-steps">代入得 2 元硬幣數量：$y = 22 - 8 = 14$。</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Q15 -->
+      <div class="question-card" id="card-15">
+        <div class="q-meta"><span class="q-number">Question 15</span></div>
+        <div class="q-text" id="q15-text">小恒買了 5 包薯片（$x$）和 4 包蝦條（$y$），付款 96 元；阿福買了 3 包薯片和 3 包蝦條，付款 63 元。</div>
+        
+        <div class="sub-part">
+          <div class="sub-part-text" id="q15a-label">(a) 求每包薯片的售價（$x$）：</div>
+          <div class="input-row">
+            <input type="text" id="ans15a" class="answer-input" placeholder="輸入答案" oninput="trackAnswer('15a')">
+            <button class="btn-submit-ind" id="btn15a" onclick="submitIndividual('15a', 'ans15a', 'feedback15a', 'steps15a', 'btn15a')">提交</button>
+          </div>
+          <div class="feedback" id="feedback15a"></div>
+          <div class="steps-box" id="steps15a">
+            <div class="steps-title" id="sol-title-15a">詳細步驟及解題：</div>
+            <div id="q15a-steps">方程組：$\begin{cases} 5x + 4y = 96 \\ 3x + 3y = 63 \end{cases}$。第二式化簡得 $x + y = 21 \implies y = 21 - x$。代入第一式得 $5x + 4(21 - x) = 96 \implies x = 12$。</div>
+          </div>
+        </div>
+
+        <div class="sub-part">
+          <div class="sub-part-text" id="q15b-label">(b) 求每包蝦條的售價（$y$）：</div>
+          <div class="input-row">
+            <input type="text" id="ans15b" class="answer-input" placeholder="輸入答案" oninput="trackAnswer('15b')">
+            <button class="btn-submit-ind" id="btn15b" onclick="submitIndividual('15b', 'ans15b', 'feedback15b', 'steps15b', 'btn15b')">提交</button>
+          </div>
+          <div class="feedback" id="feedback15b"></div>
+          <div class="steps-box" id="steps15b">
+            <div class="steps-title" id="sol-title-15b">詳細步驟及解題：</div>
+            <div id="q15b-steps">代入得蝦條售價：$y = 21 - 12 = 9$。</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Submit Quiz / Exercise Button -->
+      <button id="finish-btn" class="btn-finish-quiz" onclick="handleFinishQuiz()">完成測驗並獲取成績</button>
+    </div>
+  </div>
+
+  <script>
+    // SECURE JAVASCRIPT ANSWER LOOKUP
+    const quizAnswers = {
+      1: "B",
+      2: "A",
+      3: "C",
+      4: "A",
+      5: "B",
+      "6a": "2",
+      "6b": "3",
+      "7a": "6",
+      "7b": "-3",
+      "8a": "2",
+      "8b": "-3",
+      "9a": "3",
+      "9b": "-5",
+      "10a": "4",
+      "10b": "6",
+      "11a": "72",
+      "11b": "40",
+      "12a": "18",
+      "12b": "21",
+      "13a": "40",
+      "13b": "20",
+      "14a": "8",
+      "14b": "14",
+      "15a": "12",
+      "15b": "9"
+    };
+
+    const TOTAL_SCORABLES = 25;
+
+    // BILINGUAL TRANSLATION DICTIONARY
+    const translations = {
+      en: {
+        appTitle: "System of Linear Equations",
+        appSubtitle: "Interactive Practice & Assessment Module",
+        selectLang: "Language / 語言:",
+        selectMode: "Interaction Mode / 模式:",
+        topicTag: "Topic: System of Linear Equations",
+        startBtn: "Start Quiz",
+        modeQuiz: "Quiz Mode (Submit at end)",
+        modeExercise: "Exercise Mode (Immediate feedback)",
+        badgeQuiz: "Quiz Mode",
+        badgeExercise: "Exercise Mode",
+        progressText: "{answered} / 25 Answered",
+        sec1Title: "Section 1: Multiple Choice Questions (5 Questions)",
+        sec2Title: "Section 2: Solving Systems of Linear Equations (5 Questions)",
+        sec3Title: "Section 3: Real-World Applications (5 Questions)",
+        btnSubmit: "Submit",
+        finishQuizBtn: "Complete Quiz & Get Grade",
+        finishExerciseBtn: "Complete Exercise & View Grade",
+        restartBtn: "Restart Quiz 🔄",
+        correctFeedback: "✓ Correct! (+1 mark)",
+        incorrectFeedback: "✗ Incorrect.",
+        solTitle: "Worked Solution:",
+        placeholderText: "Enter answer",
+        grades: {
+          good: "Good",
+          nice: "Nice",
+          ok: "OK",
+          tryAgain: "Try Again"
+        },
+        q1: { text: "Solve the system of equations: $\\begin{cases} x + y = 5 \\\\ x - y = 1 \\end{cases}$", steps: "Adding both equations: $(x + y) + (x - y) = 5 + 1 \\implies 2x = 6 \\implies x = 3$. Substitute $x = 3$ into equation 1: $3 + y = 5 \\implies y = 2$." },
+        q2: { text: "Solve the system of equations: $\\begin{cases} 2x + y = 8 \\\\ 3x - y = 7 \\end{cases}$", steps: "Add both equations: $(2x + y) + (3x - y) = 8 + 7 \\implies 5x = 15 \\implies x = 3$. Substitute $x = 3$: $2(3) + y = 8 \\implies y = 2$." },
+        q3: { text: "Solve the system of equations: $\\begin{cases} x = 2y - 1 \\\\ 3x + 2y = 13 \\end{cases}$", steps: "Substitute $x = 2y - 1$ into equation 2: $3(2y - 1) + 2y = 13 \\implies 8y - 3 = 13 \\implies 8y = 16 \\implies y = 2$. Then $x = 2(2) - 1 = 3$." },
+        q4: { text: "Solve the system of equations: $\\begin{cases} 3x - 4y = 2 \\\\ x + 2y = 4 \\end{cases}$", steps: "Multiply equation 2 by 2: $2x + 4y = 8$. Add to equation 1: $(3x - 4y) + (2x + 4y) = 2 + 8 \\implies 5x = 10 \\implies x = 2$. Then $2 + 2y = 4 \\implies y = 1$." },
+        q5: { text: "Solve the system of equations: $\\begin{cases} 2x + 3y = 12 \\\\ 5x - 2y = 11 \\end{cases}$", steps: "Multiply (1) by 2: $4x + 6y = 24$. Multiply (2) by 3: $15x - 6y = 33$. Add: $19x = 57 \\implies x = 3$. Then $2(3) + 3y = 12 \\implies 3y = 6 \\implies y = 2$." },
+        q6: { text: "Solve the system of equations: $\\begin{cases} x + 2y = 8 \\\\ y = 2x - 1 \\end{cases}$", aLabel: "(a) Find the value of $x$:", bLabel: "(b) Find the value of $y$:", aSteps: "Substitute $y = 2x - 1$ into (1): $x + 2(2x - 1) = 8 \\implies 5x - 2 = 8 \\implies 5x = 10 \\implies x = 2$.", bSteps: "Substitute $x = 2$ into (2): $y = 2(2) - 1 = 3$." },
+        q7: { text: "Solve the system of equations: $\\begin{cases} x + y = 3 \\\\ 4x - y = 27 \\end{cases}$", aLabel: "(a) Find the value of $x$:", bLabel: "(b) Find the value of $y$:", aSteps: "Add both equations: $(x + y) + (4x - y) = 3 + 27 \\implies 5x = 30 \\implies x = 6$.", bSteps: "Substitute $x = 6$ into (1): $6 + y = 3 \\implies y = -3$." },
+        q8: { text: "Solve the system of equations: $\\begin{cases} 5x + 4y = -2 \\\\ 8x - 3y = 25 \\end{cases}$", aLabel: "(a) Find the value of $x$:", bLabel: "(b) Find the value of $y$:", aSteps: "Multiply (1) by 3: $15x + 12y = -6$. Multiply (2) by 4: $32x - 12y = 100$. Add: $47x = 94 \\implies x = 2$.", bSteps: "Substitute $x = 2$ into (1): $5(2) + 4y = -2 \\implies 10 + 4y = -2 \\implies 4y = -12 \\implies y = -3$." },
+        q9: { text: "Solve the system of equations: $\\begin{cases} 3x + 2y = -1 \\\\ 2x - 3y = 21 \\end{cases}$", aLabel: "(a) Find the value of $x$:", bLabel: "(b) Find the value of $y$:", aSteps: "Multiply (1) by 3: $9x + 6y = -3$. Multiply (2) by 2: $4x - 6y = 42$. Add: $13x = 39 \\implies x = 3$.", bSteps: "Substitute $x = 3$ into (1): $3(3) + 2y = -1 \\implies 9 + 2y = -1 \\implies 2y = -10 \\implies y = -5$." },
+        q10: { text: "Solve the system of equations: $\\begin{cases} \\frac{x}{2} + \\frac{y}{3} = 4 \\\\ 2x - y = 2 \\end{cases}$", aLabel: "(a) Find the value of $x$:", bLabel: "(b) Find the value of $y$:", aSteps: "Multiply (1) by 6: $3x + 2y = 24$. From (2): $y = 2x - 2$. Substitute: $3x + 2(2x - 2) = 24 \\implies 7x - 4 = 24 \\implies 7x = 28 \\implies x = 4$.", bSteps: "Substitute $x = 4$ into (2): $y = 2(4) - 2 = 6$." },
+        q11: { text: "A hotel has 112 employees. The number of male employees ($x$) exceeds female employees ($y$) by 32.", aLabel: "(a) Find the number of male employees ($x$):", bLabel: "(b) Find the number of female employees ($y$):", aSteps: "Equations: $\\begin{cases} x + y = 112 \\\\ x - y = 32 \\end{cases}$. Adding both equations gives $2x = 144 \\implies x = 72$.", bSteps: "Substitute $x = 72$: $y = 112 - 72 = 40$." },
+        q12: { text: "Oranges cost $\\$6$ each and apples cost $\\$5$ each. Kevin bought 39 pieces of fruit for $\\$213$.", aLabel: "(a) How many oranges ($x$) did he buy?", bLabel: "(b) How many apples ($y$) did he buy?", aSteps: "Equations: $\\begin{cases} x + y = 39 \\\\ 6x + 5y = 213 \\end{cases}$. Multiply (1) by 5: $5x + 5y = 195$. Subtract from (2): $x = 213 - 195 = 18$.", bSteps: "Substitute $x = 18$: $y = 39 - 18 = 21$." },
+        q13: { text: "A farm has pigs ($x$) and ducks ($y$). Together, there are 60 heads and 200 legs.", aLabel: "(a) Find the number of pigs ($x$):", bLabel: "(b) Find the number of ducks ($y$):", aSteps: "Equations: $\\begin{cases} x + y = 60 \\\\ 4x + 2y = 200 \\end{cases} \\implies 2x + y = 100$. Subtract (1): $x = 100 - 60 = 40$.", bSteps: "Substitute $x = 40$: $y = 60 - 40 = 20$." },
+        q14: { text: "Gary has $\\$5$ coins ($x$) and $\\$2$ coins ($y$). There are 22 coins totaling $\\$68$.", aLabel: "(a) Find the number of $\\$5$ coins ($x$):", bLabel: "(b) Find the number of $\\$2$ coins ($y$):", aSteps: "Equations: $\\begin{cases} x + y = 22 \\\\ 5x + 2y = 68 \\end{cases}$. Multiply (1) by 2: $2x + 2y = 44$. Subtract: $3x = 24 \\implies x = 8$.", bSteps: "Substitute $x = 8$: $y = 22 - 8 = 14$." },
+        q15: { text: "Henry bought 5 bags of chips ($x$) and 4 bags of crackers ($y$) for $\\$96$. Frank bought 3 bags of chips and 3 bags of crackers for $\\$63$.", aLabel: "(a) Find the unit price of chips ($x$):", bLabel: "(b) Find the unit price of crackers ($y$):", aSteps: "Equations: $\\begin{cases} 5x + 4y = 96 \\\\ 3x + 3y = 63 \\end{cases}$. Simplify (2): $x + y = 21 \\implies y = 21 - x$. Substitute: $5x + 4(21 - x) = 96 \\implies x = 12$.", bSteps: "Substitute $x = 12$: $y = 21 - 12 = 9$." }
+      },
+      zh: {
+        appTitle: "二元一次聯立方程式",
+        appSubtitle: "互動學習與測驗模組",
+        selectLang: "語言 / Language:",
+        selectMode: "互動模式 / Mode:",
+        topicTag: "課題：二元一次聯立方程式",
+        startBtn: "開始練習 / 測驗",
+        modeQuiz: "測驗模式 (最後統一提交)",
+        modeExercise: "練習模式 (逐題即時批改)",
+        badgeQuiz: "測驗模式",
+        badgeExercise: "練習模式",
+        progressText: "已完成 {answered} / 25 題",
+        sec1Title: "第一部分：多項選擇題（共 5 題）",
+        sec2Title: "第二部分：計算與求解（共 5 題）",
+        sec3Title: "第三部分：日常生活應用題（共 5 題）",
+        btnSubmit: "提交",
+        finishQuizBtn: "完成測驗並獲取成績",
+        finishExerciseBtn: "完成練習並查看總評",
+        restartBtn: "重新挑戰 🔄",
+        correctFeedback: "✓ 答對了！(+1 分)",
+        incorrectFeedback: "✗ 答案不正確。",
+        solTitle: "詳細步驟及解題：",
+        placeholderText: "輸入答案",
+        grades: {
+          good: "優秀",
+          nice: "很好",
+          ok: "一般",
+          tryAgain: "再試一次"
+        },
+        q1: { text: "解聯立方程：$\\begin{cases} x + y = 5 \\\\ x - y = 1 \\end{cases}$", steps: "兩式相加：$(x + y) + (x - y) = 5 + 1 \\implies 2x = 6 \\implies x = 3$。把 $x = 3$ 代入第一式：$3 + y = 5 \\implies y = 2$。" },
+        q2: { text: "解聯立方程：$\\begin{cases} 2x + y = 8 \\\\ 3x - y = 7 \\end{cases}$", steps: "兩式相加：$(2x + y) + (3x - y) = 8 + 7 \\implies 5x = 15 \\implies x = 3$。把 $x = 3$ 代入第一式：$2(3) + y = 8 \\implies y = 2$。" },
+        q3: { text: "解聯立方程：$\\begin{cases} x = 2y - 1 \\\\ 3x + 2y = 13 \\end{cases}$", steps: "把第一式代入第二式：$3(2y - 1) + 2y = 13 \\implies 8y - 3 = 13 \\implies 8y = 16 \\implies y = 2$。代回第一式得 $x = 2(2) - 1 = 3$。" },
+        q4: { text: "解聯立方程：$\\begin{cases} 3x - 4y = 2 \\\\ x + 2y = 4 \\end{cases}$", steps: "將第二式乘以 2 得 $2x + 4y = 8$。兩式相加：$5x = 10 \\implies x = 2$。代入第二式：$2 + 2y = 4 \\implies y = 1$。" },
+        q5: { text: "解聯立方程：$\\begin{cases} 2x + 3y = 12 \\\\ 5x - 2y = 11 \\end{cases}$", steps: "第一式乘以 2 得 $4x + 6y = 24$，第二式乘以 3 得 $15x - 6y = 33$。兩式相加：$19x = 57 \\implies x = 3$。代入第一式：$2(3) + 3y = 12 \\implies y = 2$。" },
+        q6: { text: "解聯立方程：$\\begin{cases} x + 2y = 8 \\\\ y = 2x - 1 \\end{cases}$", aLabel: "(a) 求 $x$ 的值：", bLabel: "(b) 求 $y$ 的值：", aSteps: "把 $y = 2x - 1$ 代入第一式：$x + 2(2x - 1) = 8 \\implies 5x - 2 = 8 \\implies 5x = 10 \\implies x = 2$。", bSteps: "把 $x = 2$ 代入第二式：$y = 2(2) - 1 = 3$。" },
+        q7: { text: "解聯立方程：$\\begin{cases} x + y = 3 \\\\ 4x - y = 27 \\end{cases}$", aLabel: "(a) 求 $x$ 的值：", bLabel: "(b) 求 $y$ 的值：", aSteps: "兩式相加：$(x + y) + (4x - y) = 3 + 27 \\implies 5x = 30 \\implies x = 6$。", bSteps: "把 $x = 6$ 代入第一式：$6 + y = 3 \\implies y = -3$。" },
+        q8: { text: "解聯立方程：$\\begin{cases} 5x + 4y = -2 \\\\ 8x - 3y = 25 \\end{cases}$", aLabel: "(a) 求 $x$ 的值：", bLabel: "(b) 求 $y$ 的值：", aSteps: "第一式乘 3 得 $15x + 12y = -6$，第二式乘 4 得 $32x - 12y = 100$。相加得 $47x = 94 \\implies x = 2$。", bSteps: "代入第一式：$5(2) + 4y = -2 \\implies 4y = -12 \\implies y = -3$。" },
+        q9: { text: "解聯立方程：$\\begin{cases} 3x + 2y = -1 \\\\ 2x - 3y = 21 \\end{cases}$", aLabel: "(a) 求 $x$ 的值：", bLabel: "(b) 求 $y$ 的值：", aSteps: "第一式乘 3 得 $9x + 6y = -3$，第二式乘 2 得 $4x - 6y = 42$。相加得 $13x = 39 \\implies x = 3$。", bSteps: "代入第一式：$3(3) + 2y = -1 \\implies 2y = -10 \\implies y = -5$。" },
+        q10: { text: "解聯立方程：$\\begin{cases} \\frac{x}{2} + \\frac{y}{3} = 4 \\\\ 2x - y = 2 \\end{cases}$", aLabel: "(a) 求 $x$ 的值：", bLabel: "(b) 求 $y$ 的值：", aSteps: "第一式乘 6 得 $3x + 2y = 24$。由第二式得 $y = 2x - 2$。代入得 $3x + 2(2x - 2) = 24 \\implies 7x = 28 \\implies x = 4$。", bSteps: "把 $x = 4$ 代入得 $y = 2(4) - 2 = 6$。" },
+        q11: { text: "喜來來酒店有 112 名員工，其中男員工（$x$）比女員工（$y$）多 32 名。", aLabel: "(a) 求男員工的人數（$x$）：", bLabel: "(b) 求女員工的人數（$y$）：", aSteps: "方程組：$\\begin{cases} x + y = 112 \\\\ x - y = 32 \\end{cases}$。兩式相加得 $2x = 144 \\implies x = 72$。", bSteps: "代入得女員工人數：$y = 112 - 72 = 40$。" },
+        q12: { text: "水果店的橙和蘋果售價分別為每個 $\\$6$ 和每個 $\\$5$，俊彥以 $\\$213$ 購得橙（$x$）和蘋果（$y$）共 39 個。", aLabel: "(a) 他購買了多少個橙（$x$）？", bLabel: "(b) 他購買了多少個蘋果（$y$）？", aSteps: "方程組：$\\begin{cases} x + y = 39 \\\\ 6x + 5y = 213 \\end{cases}$。第一式乘 5 得 $5x + 5y = 195$。相減得 $x = 213 - 195 = 18$。", bSteps: "代入得蘋果數量：$y = 39 - 18 = 21$。" },
+        q13: { text: "快樂農場裏有若干隻豬（$x$）和鴨（$y$）。牠們共有 60 個頭和 200 隻腳。", aLabel: "(a) 求農場中豬的數量（$x$）：", bLabel: "(b) 求農場中鴨的數量（$y$）：", aSteps: "方程組：$\\begin{cases} x + y = 60 \\\\ 4x + 2y = 200 \\end{cases} \\implies 2x + y = 100$。相減得 $x = 100 - 60 = 40$。", bSteps: "代入得鴨的數量：$y = 60 - 40 = 20$。" },
+        q14: { text: "家輝的錢罌內有 5 元硬幣（$x$）和 2 元硬幣（$y$）。若硬幣共有 22 個，總值為 68 元。", aLabel: "(a) 求 5 元硬幣的數量（$x$）：", bLabel: "(b) 求 2 元硬幣的數量（$y$）：", aSteps: "方程組：$\\begin{cases} x + y = 22 \\\\ 5x + 2y = 68 \\end{cases}$。第一式乘 2 得 $2x + 2y = 44$。相減得 $3x = 24 \\implies x = 8$。", bSteps: "代入得 2 元硬幣數量：$y = 22 - 8 = 14$。" },
+        q15: { text: "小恒買了 5 包薯片（$x$）和 4 包蝦條（$y$），付款 96 元；阿福買了 3 包薯片和 3 包蝦條，付款 63 元。", aLabel: "(a) 求每包薯片的售價（$x$）：", bLabel: "(b) 求每包蝦條的售價（$y$）：", aSteps: "方程組：$\\begin{cases} 5x + 4y = 96 \\\\ 3x + 3y = 63 \\end{cases}$。第二式化簡得 $x + y = 21 \\implies y = 21 - x$。代入第一式得 $5x + 4(21 - x) = 96 \\implies x = 12$。", bSteps: "代入得蝦條售價：$y = 21 - 12 = 9$。" }
+      }
+    };
+
+    // STATE VARIABLES
+    let currentLang = 'zh';
+    let currentMode = 'quiz';
+    let timerInterval = null;
+    let secondsElapsed = 0;
+    let score = 0;
+    let answeredSet = new Set();
+    let submittedSet = new Set();
+
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('lang-select').value = currentLang;
+      applyTranslations();
+    });
+
+    function cleanNumber(str) {
+      if (!str) return "";
+      return str.toString().trim().replace(/,/g, '');
+    }
+
+    function handleLangChange() {
+      currentLang = document.getElementById('lang-select').value;
+      applyTranslations();
+    }
+
+    function handleModePreview() {
+      currentMode = document.getElementById('mode-select').value;
+    }
+
+    function applyTranslations() {
+      const t = translations[currentLang];
+      document.getElementById('lbl-app-title').textContent = t.appTitle;
+      document.getElementById('lbl-app-subtitle').textContent = t.appSubtitle;
+      document.getElementById('lbl-select-lang').textContent = t.selectLang;
+      document.getElementById('lbl-select-mode').textContent = t.selectMode;
+      document.getElementById('lbl-topic-tag').textContent = t.topicTag;
+      document.getElementById('start-btn').textContent = t.startBtn;
+      document.getElementById('sec1-title').textContent = t.sec1Title;
+      document.getElementById('sec2-title').textContent = t.sec2Title;
+      document.getElementById('sec3-title').textContent = t.sec3Title;
+      document.getElementById('restart-btn').textContent = t.restartBtn;
+      document.getElementById('header-mode-badge').textContent = currentMode === 'quiz' ? t.badgeQuiz : t.badgeExercise;
+      document.getElementById('finish-btn').textContent = currentMode === 'quiz' ? t.finishQuizBtn : t.finishExerciseBtn;
+
+      // Update question text and solution strings
+      for (let i = 1; i <= 5; i++) {
+        document.getElementById(`q${i}-text`).innerHTML = t[`q${i}`].text;
+        document.getElementById(`q${i}-steps`).innerHTML = t[`q${i}`].steps;
+        document.getElementById(`sol-title-${i}`).textContent = t.solTitle;
+        document.getElementById(`btn${i}`).textContent = t.btnSubmit;
+      }
+
+      for (let i = 6; i <= 15; i++) {
+        document.getElementById(`q${i}-text`).innerHTML = t[`q${i}`].text;
+        document.getElementById(`q${i}a-label`).innerHTML = t[`q${i}`].aLabel;
+        document.getElementById(`q${i}b-label`).innerHTML = t[`q${i}`].bLabel;
+        document.getElementById(`q${i}a-steps`).innerHTML = t[`q${i}`].aSteps;
+        document.getElementById(`q${i}b-steps`).innerHTML = t[`q${i}`].bSteps;
+        document.getElementById(`sol-title-${i}a`).textContent = t.solTitle;
+        document.getElementById(`sol-title-${i}b`).textContent = t.solTitle;
+        document.getElementById(`btn${i}a`).textContent = t.btnSubmit;
+        document.getElementById(`btn${i}b`).textContent = t.btnSubmit;
+        document.getElementById(`ans${i}a`).placeholder = t.placeholderText;
+        document.getElementById(`ans${i}b`).placeholder = t.placeholderText;
+      }
+
+      updateProgressDisplay();
+      triggerKaTeX();
+    }
+
+    function triggerKaTeX() {
+      if (window.renderMathInElement) {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: '$$', right: '$$', display: true},
+            {left: '$', right: '$', display: false}
+          ]
+        });
+      }
+    }
+
+    function startQuiz() {
+      currentLang = document.getElementById('lang-select').value;
+      currentMode = document.getElementById('mode-select').value;
+
+      document.getElementById('start-screen').style.display = 'none';
+      document.getElementById('quiz-screen').style.display = 'block';
+
+      applyTranslations();
+
+      // Configure Individual Submit Buttons based on mode
+      const indBtns = document.querySelectorAll('.btn-submit-ind');
+      indBtns.forEach(btn => {
+        btn.style.display = currentMode === 'exercise' ? 'inline-block' : 'none';
+      });
+
+      // Start timer
+      secondsElapsed = 0;
+      updateTimerDisplay();
+      timerInterval = setInterval(() => {
+        secondsElapsed++;
+        updateTimerDisplay();
+      }, 1000);
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateTimerDisplay() {
+      const mins = Math.floor(secondsElapsed / 60);
+      const secs = secondsElapsed % 60;
+      document.getElementById('timer-display').textContent = 
+        `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+    }
+
+    function trackAnswer(id) {
+      if (currentMode === 'quiz') {
+        answeredSet.add(id);
+        updateProgressDisplay();
+      }
+    }
+
+    function updateProgressDisplay() {
+      const count = currentMode === 'quiz' ? answeredSet.size : submittedSet.size;
+      const t = translations[currentLang];
+      document.getElementById('header-progress').textContent = 
+        t.progressText.replace('{answered}', count);
+    }
+
+    // EXERCISE MODE: Individual MCQ Submit
+    function submitMCQ(qNum, name, feedbackId, stepsId, btnId) {
+      const radios = document.getElementsByName(name);
+      let selected = null;
+      for (const r of radios) {
+        if (r.checked) selected = r.value;
+      }
+
+      const fb = document.getElementById(feedbackId);
+      const st = document.getElementById(stepsId);
+      const btn = document.getElementById(btnId);
+      const t = translations[currentLang];
+
+      if (!selected) {
+        alert(currentLang === 'en' ? "Please select an option first!" : "請先選擇一個選項！");
+        return;
+      }
+
+      // Lock inputs
+      radios.forEach(r => r.disabled = true);
+      btn.disabled = true;
+
+      const isCorrect = selected === quizAnswers[qNum];
+      if (isCorrect) {
+        score++;
+        fb.textContent = t.correctFeedback;
+        fb.className = "feedback correct";
+      } else {
+        fb.textContent = t.incorrectFeedback;
+        fb.className = "feedback incorrect";
+      }
+
+      st.style.display = "block";
+      submittedSet.add(qNum);
+      updateProgressDisplay();
+      triggerKaTeX();
+    }
+
+    // EXERCISE MODE: Individual Input Submit
+    function submitIndividual(scorableKey, inputId, feedbackId, stepsId, btnId) {
+      const input = document.getElementById(inputId);
+      const fb = document.getElementById(feedbackId);
+      const st = document.getElementById(stepsId);
+      const btn = document.getElementById(btnId);
+      const val = cleanNumber(input.value);
+      const t = translations[currentLang];
+
+      if (val === "") {
+        alert(currentLang === 'en' ? "Please enter an answer!" : "請輸入答案！");
+        return;
+      }
+
+      input.disabled = true;
+      btn.disabled = true;
+
+      const isCorrect = val === quizAnswers[scorableKey];
+      if (isCorrect) {
+        score++;
+        fb.textContent = t.correctFeedback;
+        fb.className = "feedback correct";
+      } else {
+        fb.textContent = t.incorrectFeedback;
+        fb.className = "feedback incorrect";
+      }
+
+      st.style.display = "block";
+      submittedSet.add(scorableKey);
+      updateProgressDisplay();
+      triggerKaTeX();
+    }
+
+    // QUIZ MODE / FINAL SUBMISSION
+    function handleFinishQuiz() {
+      if (currentMode === 'quiz') {
+        // Evaluate all 25 scorables at once
+        score = 0;
+        const t = translations[currentLang];
+
+        // MCQs 1 to 5
+        for (let i = 1; i <= 5; i++) {
+          const radios = document.getElementsByName(`ans${i}`);
+          let selected = null;
+          radios.forEach(r => {
+            if (r.checked) selected = r.value;
+            r.disabled = true;
+          });
+
+          const fb = document.getElementById(`feedback${i}`);
+          const st = document.getElementById(`steps${i}`);
+
+          if (selected === quizAnswers[i]) {
+            score++;
+            fb.textContent = t.correctFeedback;
+            fb.className = "feedback correct";
+          } else {
+            fb.textContent = t.incorrectFeedback;
+            fb.className = "feedback incorrect";
+          }
+          st.style.display = "block";
+        }
+
+        // Questions 6 to 15 (parts a and b)
+        for (let i = 6; i <= 15; i++) {
+          ['a', 'b'].forEach(part => {
+            const key = `${i}${part}`;
+            const input = document.getElementById(`ans${key}`);
+            const fb = document.getElementById(`feedback${key}`);
+            const st = document.getElementById(`steps${key}`);
+            const val = cleanNumber(input.value);
+
+            input.disabled = true;
+
+            if (val === quizAnswers[key]) {
+              score++;
+              fb.textContent = t.correctFeedback;
+              fb.className = "feedback correct";
+            } else {
+              fb.textContent = t.incorrectFeedback;
+              fb.className = "feedback incorrect";
+            }
+            st.style.display = "block";
+          });
+        }
+      }
+
+      clearInterval(timerInterval);
+      showGradeBanner();
+      triggerKaTeX();
+      document.getElementById('finish-btn').style.display = 'none';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function showGradeBanner() {
+      const banner = document.getElementById('score-banner');
+      const title = document.getElementById('banner-grade-title');
+      const details = document.getElementById('banner-score-text');
+      const t = translations[currentLang];
+
+      const pct = Math.round((score / TOTAL_SCORABLES) * 100);
+
+      details.textContent = `${currentLang === 'en' ? 'Score' : '得分'}: ${score} / ${TOTAL_SCORABLES} (${pct}%)`;
+
+      if (pct === 100) {
+        title.textContent = t.grades.good;
+        banner.style.backgroundColor = "#dcfce7";
+        banner.style.color = "#15803d";
+        banner.style.borderColor = "#86efac";
+      } else if (pct >= 75) {
+        title.textContent = t.grades.nice;
+        banner.style.backgroundColor = "#e0f2fe";
+        banner.style.color = "#0369a1";
+        banner.style.borderColor = "#7dd3fc";
+      } else if (pct >= 40) {
+        title.textContent = t.grades.ok;
+        banner.style.backgroundColor = "#fef9c3";
+        banner.style.color = "#a16207";
+        banner.style.borderColor = "#fde047";
+      } else {
+        title.textContent = t.grades.tryAgain;
+        banner.style.backgroundColor = "#fee2e2";
+        banner.style.color = "#b91c1c";
+        banner.style.borderColor = "#fca5a5";
+      }
+
+      banner.style.display = "block";
+    }
+
+    // COMPLETE RESTART FUNCTION
+    function resetQuiz() {
+      clearInterval(timerInterval);
+      secondsElapsed = 0;
+      score = 0;
+      answeredSet.clear();
+      submittedSet.clear();
+
+      // Reset MCQs
+      for (let i = 1; i <= 5; i++) {
+        const radios = document.getElementsByName(`ans${i}`);
+        radios.forEach(r => {
+          r.checked = false;
+          r.disabled = false;
+        });
+        document.getElementById(`btn${i}`).disabled = false;
+        const fb = document.getElementById(`feedback${i}`);
+        fb.textContent = "";
+        fb.className = "feedback";
+        document.getElementById(`steps${i}`).style.display = "none";
+      }
+
+      // Reset Inputs
+      for (let i = 6; i <= 15; i++) {
+        ['a', 'b'].forEach(part => {
+          const key = `${i}${part}`;
+          const input = document.getElementById(`ans${key}`);
+          input.value = "";
+          input.disabled = false;
+          document.getElementById(`btn${key}`).disabled = false;
+          const fb = document.getElementById(`feedback${key}`);
+          fb.textContent = "";
+          fb.className = "feedback";
+          document.getElementById(`steps${key}`).style.display = "none";
+        });
+      }
+
+      // Hide banners and quiz screen, reveal start screen
+      document.getElementById('score-banner').style.display = "none";
+      document.getElementById('finish-btn').style.display = "block";
+      document.getElementById('quiz-screen').style.display = "none";
+      document.getElementById('start-screen').style.display = "block";
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  </script>
+</body>
+</html>
